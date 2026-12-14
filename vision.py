@@ -625,40 +625,15 @@ class VisionEngine:
     def _ensure_ocr(self):
         """Lazy-load EasyOCR on first use (takes a few seconds)."""
         if self._ocr_reader is None:
-            import ssl as _ssl
             from paths import ensure_app_dir
 
             print("[Vision] Loading OCR engine (first use may take ~10 seconds)...")
-
-            # In a PyInstaller bundle on some Windows machines, Python's CA
-            # bundle is absent entirely, so ssl.create_default_context() itself
-            # fails and our patch silently no-ops. We try three strategies in
-            # order, stopping as soon as one succeeds:
-            #   1. Windows system cert store (correct fix for most machines)
-            #   2. Unverified context (nuclear fallback — safe for model downloads)
-            #   3. Give up patching and let EasyOCR try with defaults
-            # Patch ssl before EasyOCR init so model downloads succeed on
-            # machines where Python's CA bundle is absent or stale.
-            # We always use the unverified context — create_default_context()
-            # may succeed without throwing but still fail at connection time,
-            # so checking for an exception isn't sufficient.
-            _orig = _ssl._create_default_https_context
-            try:
-                _ssl._create_default_https_context = _ssl._create_unverified_context
-            except Exception:
-                pass
-
-            try:
-                # Store models in the app's persistent data directory so they
-                # survive reinstalls and don't need to be re-downloaded each time.
-                model_dir = str(ensure_app_dir() / "models")
-                self._ocr_reader = easyocr.Reader(["en"], gpu=False,
-                                                   model_storage_directory=model_dir)
-            finally:
-                try:
-                    _ssl._create_default_https_context = _orig
-                except Exception:
-                    pass
+            # Use EasyOCR's normal verified HTTPS path. Never modify the
+            # process-wide SSL context, even temporarily.
+            model_dir = str(ensure_app_dir() / "models")
+            self._ocr_reader = easyocr.Reader(
+                ["en"], gpu=False, model_storage_directory=model_dir
+            )
 
             print("[Vision] OCR engine ready")
 
