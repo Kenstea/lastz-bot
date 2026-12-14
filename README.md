@@ -9,23 +9,16 @@ An automated bot for **Last Z** (Android game) that runs on emulators (MEmu, LDP
 - **Vision-based detection** — Template matching for reliable in-game navigation
 - **Live preview** — Watch the current farm's screenshot in real-time
 - **Configurable per-farm** — Different settings for different farms
-- **Auto-updates** — When you launch the app, it checks GitHub Releases for new versions
+- **Manual updates** — Review and apply changes from this fork; no automatic installer downloads or execution.
 - **Cross-platform architecture** — Designed to support Windows, macOS (in progress)
 
 ## Installation
 
-### From Installer (Recommended)
-
-1. Download the latest `LastZBot-vX.Y.Z-Setup.exe` from [Releases](https://github.com/Pretzel34/lastz-bot/releases)
-2. Run the installer
-3. Launch the app from your Start Menu or Desktop shortcut
-4. Configure your emulator and farms in the **Bot Settings** tab
-
-### From Source (Development)
+### From Source (Recommended)
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/Pretzel34/lastz-bot.git
+   git clone https://github.com/Kenstea/lastz-bot.git
    cd lastz-bot
    ```
 
@@ -105,7 +98,7 @@ To contribute:
 
 If you encounter a bug:
 1. Check the logs in the **Run Bot** tab
-2. Open an issue on [GitHub Issues](https://github.com/Pretzel34/lastz-bot/issues)
+2. Open an issue on [GitHub Issues](https://github.com/Kenstea/lastz-bot/issues)
 3. Include:
    - Your OS and Python version
    - Emulator type and version
@@ -125,7 +118,7 @@ A: The bot only automates clicks and swipes that a human could do manually. It d
 A: Windows is currently fully supported. macOS support is in progress (will require Android SDK emulator or Genymotion). Linux is not planned.
 
 **Q: How do I update?**  
-A: On startup, the app automatically checks GitHub Releases and silently downloads and installs any newer version.
+A: Review changes in this fork and update your local checkout manually. The application no longer checks for, downloads, or runs installers at startup. OCR model downloads use normal HTTPS certificate verification; if verification fails, repair your Python/Windows trust store instead of bypassing it.
 
 **Q: Can I share this with other players?**
-A: Yes — share the GitHub link or the installer from the [Releases](https://github.com/Pretzel34/lastz-bot/releases) page.
+A: Check the upstream licensing terms before redistributing this project or its installers.
