@@ -30,17 +30,9 @@ import customtkinter as ctk
 import version
 from anomaly_watcher import AnomalyWatcher
 from paths import ensure_app_dir, get_farms_path, get_resource_dir, get_app_dir
-from updater import check_for_update, download_and_launch
 from emulator_config import (
     find_memu_config, check_memu_settings, apply_memu_fixes, is_memu_running,
 )
-
-# Update these values for your repository.
-GITHUB_OWNER = "Pretzel34"
-GITHUB_REPO = "lastz-bot"
-# The substring to match inside the GitHub release asset name.
-# Example: "LastZBot-0.1.0.exe" will be matched by "LastZBot".
-UPDATE_ASSET_NAME_CONTAINS = "Setup"
 
 MEMUC_PATH = r"C:\Program Files\Microvirt\MEmu\memuc.exe"
 LASTZ_PKG  = "com.readygo.barrel.gp"
@@ -450,8 +442,7 @@ class BotApp(ctk.CTk):
         if self._is_first_run:
             self.after(300, self._show_setup_wizard)
 
-        # Check for updates in background (non-blocking).
-        self._check_for_updates_async()
+        # Updates are manual; never download or execute upstream installers.
 
     # ── Data ──────────────────────────────────────────────────────────────
 
@@ -3858,75 +3849,6 @@ class BotApp(ctk.CTk):
 
     def _refresh_bot_settings_ui(self):
         self._build_page_bot_settings()
-
-    # ── Update Checker ─────────────────────────────────────────────────────
-
-    def _check_for_updates_async(self):
-        # Skip update checking unless configured.
-        if not GITHUB_OWNER or not GITHUB_REPO or "YOUR_" in GITHUB_OWNER or "YOUR_" in GITHUB_REPO:
-            return
-        threading.Thread(target=self._check_for_updates, daemon=True).start()
-
-    def _check_for_updates(self):
-        try:
-            result = check_for_update(
-                version.__version__,
-                GITHUB_OWNER,
-                GITHUB_REPO,
-                UPDATE_ASSET_NAME_CONTAINS,
-            )
-            if not result:
-                return
-            remote = result["remote_version"]
-            asset_url = result["asset_url"]
-            self.after(0, lambda: self._prompt_update(remote, asset_url))
-        except Exception:
-            pass
-
-    def _prompt_update(self, remote: str, asset_url: str):
-        self._log(f"Update {remote} is available!", "info")
-        answer = messagebox.askyesno(
-            "Update Available",
-            f"A new version ({remote}) is available.\n\n"
-            f"You are currently running v{version.__version__}.\n\n"
-            "Download and install the update now?",
-            parent=self,
-        )
-        if not answer:
-            self._log("Update skipped — you can update manually from the GitHub releases page.", "warn")
-            return
-        self._log(f"Downloading update {remote}...", "info")
-        threading.Thread(
-            target=self._download_and_apply, args=(remote, asset_url), daemon=True
-        ).start()
-
-    def _download_and_apply(self, remote: str, asset_url: str):
-        file_name = (
-            f"LastZBot-{remote}-Setup.exe"
-            if sys.platform.startswith("win")
-            else f"{GITHUB_REPO}-{remote}.dmg"
-        )
-        success = download_and_launch(asset_url, file_name, args=["/S"])
-
-        if not success:
-            self.after(0, lambda: self._log("Update download failed — will retry next launch.", "warn"))
-            return
-
-        # Stop all running engines before the installer replaces the exe
-        def apply_update():
-            self._clear_keep_running_flag()
-            self._log(f"Update {remote} downloaded — installing now...", "success")
-            for engine in self.engines.values():
-                try:
-                    if engine.state == EngineState.RUNNING:
-                        engine.stop()
-                    engine.disconnect()
-                except Exception:
-                    pass
-            self._save_data()
-            self.destroy()
-
-        self.after(0, apply_update)
 
     # ── Close ─────────────────────────────────────────────────────────────
 
